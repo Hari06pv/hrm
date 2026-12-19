@@ -1,0 +1,28 @@
+---
+description: Laravel API conventions for controllers, validation, and policies
+globs: backend/**/*.php
+alwaysApply: false
+---
+
+# Laravel API
+
+- Validate with Form Request classes. Authorize in the request or with policies.
+- Return API Resources for models. Do not dump Eloquent models from controllers.
+- Enforce employee / manager / admin boundaries on every write.
+- Use PostgreSQL migrations for users, attendance, leave, identities, teams, and holidays.
+- Catch Mongo write failures in audit/activity logging so a Mongo outage does not block clock-in or leave.
+
+```php
+// BAD
+public function store(Request $request) {
+    LeaveRequest::create($request->all());
+}
+
+// GOOD
+public function store(StoreLeaveRequest $request): LeaveRequestResource
+{
+    return new LeaveRequestResource(
+        $this->leaveService->apply($request->user(), $request->validated())
+    );
+}
+```

@@ -1,0 +1,25 @@
+---
+description: React and TypeScript SPA patterns
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# React SPA
+
+- Use function components and hooks. Keep pages in `src/pages` and shared HTTP in `src/api/client.ts`.
+- Call the API through `api()` so CSRF cookies and `credentials: 'include'` stay consistent.
+- Use TanStack Query for server state. Invalidate related keys after clock-in, leave, and approvals.
+- Type API payloads in `src/types.ts`. Do not use `any`.
+- Role-aware UI may hide actions, but the API remains the source of authorization.
+
+```tsx
+// BAD
+const [rows, setRows] = useState([])
+useEffect(() => { fetch('/api/leaves').then(...) }, [])
+
+// GOOD
+const leavesQuery = useQuery({
+  queryKey: ['leaves'],
+  queryFn: () => api<{ data: LeaveRequest[] }>('/api/leaves'),
+})
+```

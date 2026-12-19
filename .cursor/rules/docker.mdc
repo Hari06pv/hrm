@@ -1,0 +1,24 @@
+---
+description: Docker Compose services, healthchecks, and environment wiring
+globs: docker-compose.yml,**/Dockerfile,docker/**,backend/docker/**,**/.env.example
+alwaysApply: false
+---
+
+# Docker
+
+- Services: `postgres`, `mongo`, `backend` (php-fpm), `nginx`, `frontend` (Vite).
+- Compose reads the root `.env`. Keep `.env.example` complete for Postgres, Mongo, Sanctum, Google, and OIDC.
+- Backend waits for healthy Postgres and Mongo, then migrates and seeds.
+- Frontend proxies `/api`, `/sanctum`, and `/auth` to Nginx so the browser stays on port 5173.
+- Healthchecks must match tools that exist in the image (`pg_isready`, `mongosh`, `nginx -t`).
+
+```yaml
+# BAD
+depends_on:
+  - postgres
+
+# GOOD
+depends_on:
+  postgres:
+    condition: service_healthy
+```

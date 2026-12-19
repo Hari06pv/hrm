@@ -1,0 +1,20 @@
+---
+description: Core stack, Docker workflow, and repository conventions
+alwaysApply: true
+---
+
+# Project conventions
+
+- Stack: Laravel API in `backend/`, React + TypeScript in `frontend/`, PostgreSQL for HR data, MongoDB for sessions/audit/activity, Docker Compose for local runtime.
+- Prefer `docker compose up --build` over installing PHP, Node, Postgres, or Mongo on the host.
+- Copy `.env.example` to `.env`. Never commit `.env`, API keys, or OAuth secrets.
+- Keep controllers thin. Put business rules in `backend/app/Services`.
+- Do not store Sanctum tokens in `localStorage`. The SPA uses cookie sessions.
+
+```text
+# BAD
+fetch('/api/login').then(() => localStorage.setItem('token', token))
+
+# GOOD
+fetch('/api/login', { credentials: 'include' })
+```

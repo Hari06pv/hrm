@@ -1,0 +1,25 @@
+---
+description: PostgreSQL vs MongoDB data ownership
+globs: backend/**/*.{php}
+alwaysApply: false
+---
+
+# Databases
+
+- PostgreSQL is the system of record for users, roles, teams, identities, attendance, leave, and holidays.
+- MongoDB stores HTTP sessions (`SESSION_DRIVER=mongodb`), `audit_logs`, and `activity_events` only.
+- Do not put leave balances, attendance rows, or user accounts in MongoDB.
+- Mongo models must set `protected $connection = 'mongodb'`.
+- Tests may use SQLite and the array session driver; production and Compose use Postgres + Mongo.
+
+```php
+// BAD
+ActivityEvent::create([...]); // default SQL connection
+
+// GOOD
+class ActivityEvent extends Model
+{
+    protected $connection = 'mongodb';
+    protected $collection = 'activity_events';
+}
+```

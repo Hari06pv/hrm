@@ -1,0 +1,23 @@
+---
+description: Sanctum cookie auth, identity linking, and role checks
+globs: backend/**/*.php,frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Auth and security
+
+- First-party SPA auth is Sanctum cookie sessions, not personal access tokens.
+- Google and OpenID identities live in `user_identities` (`provider`, `provider_user_id`, `user_id`).
+- Linking attaches a provider to the current user. Login finds or creates by identity, then email.
+- Unlink is blocked when it would leave the account with no password and no other provider.
+- Never skip policies because the UI hid a button. Managers review only their reports; admins review all.
+- OAuth client secrets stay in `.env`. If credentials are empty, redirect back with `oauth_not_configured`.
+
+```php
+// BAD
+Auth::login($user); return $user->createToken('spa')->plainTextToken;
+
+// GOOD
+Auth::login($user, true);
+$request->session()->regenerate();
+```
